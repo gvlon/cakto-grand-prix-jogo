@@ -1,0 +1,3 @@
+Modelo 3D do carro: Car Concept, de Eric Chadwick / Darmstadt Graphics Group (DGG), modificado.
+Licenca CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Origem: Khronos glTF Sample Assets (CarConcept)
