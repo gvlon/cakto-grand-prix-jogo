@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demonstração: chat da Cakto com o jogo</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font:16px/1.45 "Helvetica Neue",Arial,sans-serif;background:#f3f5f4;color:#14211c;min-height:100vh}
+.faixa{background:#14211c;color:#fff;padding:10px 20px;font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.faixa button{font:inherit;min-height:36px;padding:0 14px;border:0;border-radius:18px;background:#2bea7f;color:#03150b;cursor:pointer}
+main{padding:28px;max-width:860px}h1{font-size:26px;font-weight:600}main p{margin-top:8px;color:#4c5b54;max-width:56ch}
+.chat{position:fixed;right:20px;bottom:20px;width:min(370px,calc(100% - 40px));height:min(540px,calc(100% - 120px));background:#fff;border-radius:18px;box-shadow:0 14px 50px #0003;display:flex;flex-direction:column;overflow:hidden}
+.chat[hidden]{display:none}.chat header{background:#0b7a45;color:#fff;padding:16px 18px;font-weight:600}.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{background:#eef2f0;border-radius:14px;padding:10px 14px;max-width:88%}.m.eu{align-self:flex-end;background:#d5f5e4}.m a{display:inline-block;margin-top:10px;background:#12a65c;color:#fff;text-decoration:none;padding:10px 16px;border-radius:20px;font-weight:600}
+.bola{position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;border:0;background:#0b7a45;color:#fff;font-size:15px;cursor:pointer}.bola[hidden]{display:none}.bola b{position:absolute;top:-4px;right:-4px;background:#d3202a;border-radius:12px;padding:1px 8px;font-size:13px}
+</style></head><body>
+<div class="faixa"><span>Demonstração. O chat abaixo é simulado e nada sai deste computador.</span><button id="resp">Simular resposta do analista em 15 s</button></div>
+<main><h1>Painel do produtor</h1><p>Esta página faz o papel da tela da Cakto. Clique em "Jogar enquanto espero" no chat.</p></main>
+<section class="chat" id="chat" aria-label="Chat"><header>Suporte Cakto</header><div class="msgs" id="msgs"><div class="m eu">Como coloco um cupom no meu produto?</div><div class="m">Seu atendimento já está na fila e a resposta chega por aqui. Se quiser, jogue enquanto espera. A gente avisa dentro do jogo quando um analista responder.<br><a href="gleap://action/jogar">Jogar enquanto espero</a></div></div></section>
+<button class="bola" id="bola" hidden aria-label="Abrir o chat">Chat<b id="n" hidden></b></button>
+<script>
+// imita so a parte do Gleap que o jogo usa
+window.Gleap = (() => { const ev = {}; let acao, lidas = 0; const $ = s => document.querySelector(s), conta = n => { lidas = n; $('#n').hidden = !n; $('#n').textContent = n; (ev['unread-count-changed'] || []).forEach(f => f(n)); }, abre = () => { $('#chat').hidden = false; $('#bola').hidden = true; conta(0); $('#msgs').scrollTop = 1e6; };
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="gleap://action/"]'); if (a) { e.preventDefault(); acao && acao({ name: a.getAttribute('href').split('/').pop(), shareToken: 'demo' }); } }); $('#bola').onclick = abre;
+  $('#resp').onclick = e => { const b = e.currentTarget; let n = 15; b.disabled = true; const t = setInterval(() => { b.textContent = --n > 0 ? 'Resposta em ' + n + ' s' : 'Simular outra resposta em 15 s'; if (n > 0) return; clearInterval(t); b.disabled = false; const m = document.createElement('div'); m.className = 'm'; m.textContent = 'Olá! Vou te mostrar onde criar o cupom.'; $('#msgs').append(m); if ($('#chat').hidden) conta(lidas + 1); }, 1000); };
+  return { trackEvent: (n, d) => { (window.eventos = window.eventos || []).push([n, d]); }, on: (n, f) => (ev[n] = ev[n] || []).push(f), registerCustomAction: f => acao = f, close: () => { $('#chat').hidden = true; $('#bola').hidden = false; }, openConversation: abre, openConversations: abre }; })();
+</script><script src="cakto-jogo.js"></script></body></html>
