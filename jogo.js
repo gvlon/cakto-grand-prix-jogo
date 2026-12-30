@@ -51,7 +51,7 @@ const CARROS = [
   { nome: 'Tatu Mini', tipo: 'Compacto', txt: 'O mais ágil para trocar de faixa.', def: [.24, .04, .82, .95], tras: .42, roda: .97, pecas: ['faixa'], vel: .98, dir: 1.18 },
 ];
 const TINTAS = [['Verde Cakto', [.010, .255, .098], [.03, 1, .27], '#13b863'], ['Vermelho', [.42, .010, .014], [1, .07, .05], '#d3202a'], ['Azul', [.010, .075, .43], [.06, .38, 1], '#1f62e0'], ['Amarelo', [.55, .29, .006], [1, .68, .05], '#f0b414'], ['Rosa', [.52, .03, .20], [1, .10, .48], '#ec4a94'], ['Roxo', [.13, .018, .36], [.52, .12, 1], '#7a36d8'], ['Branco', [.56, .57, .59], [.62, .80, 1], '#eef0f2'], ['Preto', [.011, .012, .015], [.95, .95, 1], '#1b1c20']];
-let car_ = 0, cor_ = 0, gira = 0, rodaA = 0, volR = 0; const carro = () => CARROS[diario && modo !== 'garagem' && modo !== 'inicio' ? 0 : car_], tinta = () => TINTAS[cor_];
+let car_ = 0, cor_ = 0, giraV = 0, tomba = 0, tombaV = 0, mergulho = 0, puxa = 0, derrapa = 0, esterco = 0, gira = 0, rodaA = 0, volR = 0; const carro = () => CARROS[diario && modo !== 'garagem' && modo !== 'inicio' ? 0 : car_], tinta = () => TINTAS[cor_];
 
 /* ================= AJUSTES DO JOGO ================= */
 const VEL0 = 31, VELMAX = 80, SUBIDA = 75;       // m/s no início, no máximo, e segundos para chegar perto do máximo
@@ -122,7 +122,7 @@ void main(){float az=t.x*2.*PI,e=t.y*.86+.012;vec3 d=vec3(sin(az)*cos(e),sin(e),
   x+=s;}
  float dz=zw>0.?z/zw:0.,ae=exp(-dz/34000.);C=mix(ceu(az-${LUA_A},e)*(1.-T),C,ae);o=vec4(C,T);}`;
 /* --- vista, relevo e iluminacao comuns --- */
-const UNI = `uniform float asp,F,hy,D,cur,cam,car,pan,tp,rol,vel,vir,fre;uniform vec3 Lm;
+const UNI = `uniform float asp,F,hy,D,cur,cam,car,pan,tp,rol,vel,vir,fre,dri,des;uniform vec3 Lm;
 const float ALT=${ALT.toFixed(2)};
 float bend(float z){float k=min(z,260.);return cur*(k*k*.5+max(z-260.,0.)*260.);}
 vec4 pj(vec3 p,float bx){vec2 q=vec2(bx*F,(ALT-p.y)*F);float c=cos(rol),s=sin(rol);q=vec2(q.x*c+q.y*s,-q.x*s+q.y*c);return vec4(2.*q.x/asp,(1.-2.*hy)*p.z-2.*q.y,p.z*1.00005-.60002,p.z);}
@@ -132,10 +132,10 @@ vec3 terr(vec2 q,float z,bool lod){vec3 h=lod?textureLod(T,q/500.,0.).rgb:textur
 vec3 lm(vec3 p){vec3 r=normalize(vec3(Lm.z,0,-Lm.x)),u=cross(Lm,r),q=p-vec3(0,0,46);return vec3(dot(q,r)/62.,dot(q,u)/29.,-dot(q,Lm)/120.);}
 vec4 lf(vec3 p){vec3 q=p-vec3(car,.85,8.7);q.x-=vir*q.z*.055;return vec4(q.x/.95,q.y/.5,q.z*1.0202-1.0101,q.z);}
 `;
-const VOB = BASE + UNI + `in vec3 P;in vec3 Nn;in vec4 C;in vec4 I;in vec4 J;uniform int ps;out vec3 p,n,lo,no;out vec4 c;flat out float sd;flat out vec2 rt;
+const VOB = BASE + UNI + `in vec3 P;in vec3 Nn;in vec4 C;in vec4 I;in vec4 J;uniform int ps;uniform vec2 Ri;out vec3 p,n,lo,no;out vec4 c;flat out float sd;flat out vec2 rt;
 void main(){c=C;sd=ps==3?0.:J.y;
  if(ps==3){float a=cos(pan),b=sin(pan);p=vec3(P.x*a-P.z*b,P.y,P.x*b+P.z*a);n=vec3(Nn.x*a-Nn.z*b,Nn.y,Nn.x*b+Nn.z*a);lo=P;no=Nn;rt=vec2(1,0);p.x+=cam;gl_Position=pj(p,p.x-cam);return;}
- float a=cos(I.z),b=sin(I.z);vec3 s=vec3(I.w,I.w*J.x,I.w),q=P*s;lo=q;rt=vec2(a,b);no=Nn/s;if(C.a>9.9){int mk=int(floor(C.a*.5));float f=tp*2.1+I.x*.7+(I.y+D)*.13;if(mk==9||mk==10||mk==12)q.xz+=vec2(sin(f+P.y*.8),cos(f*.8+P.x))*.012*max(P.y,0.)*(1.+.5*sin(f*.37));else if(mk==5)q.z+=.05*min(abs(P.x),1.2)*sin(tp*4.3+P.x*3.+P.y*1.7+I.x)*step(abs(P.x),2.);}q=vec3(q.x*a+q.z*b,q.y,-q.x*b+q.z*a);vec3 m=Nn/s;n=normalize(vec3(m.x*a+m.z*b,m.y,-m.x*b+m.z*a));
+ float a=cos(I.z),b=sin(I.z);vec3 s=vec3(I.w,I.w*J.x,I.w),q=P*s;lo=q;rt=vec2(a,b);no=Nn/s;if(C.a>9.9){int mk=int(floor(C.a*.5));float f=tp*2.1+I.x*.7+(I.y+D)*.13;if(mk==9||mk==10||mk==12)q.xz+=vec2(sin(f+P.y*.8),cos(f*.8+P.x))*.012*max(P.y,0.)*(1.+.5*sin(f*.37));else if(mk==5)q.z+=.05*min(abs(P.x),1.2)*sin(tp*4.3+P.x*3.+P.y*1.7+I.x)*step(abs(P.x),2.);}vec3 m=Nn/s;if(Ri.x!=0.||Ri.y!=0.){float g=cos(Ri.y),h=sin(Ri.y);q.y+=J.z;q.yz=vec2(q.y*g-q.z*h,q.z*g+q.y*h);m.yz=vec2(m.y*g-m.z*h,m.z*g+m.y*h);g=cos(Ri.x);h=sin(Ri.x);q.xy=vec2(q.x*g-q.y*h,q.y*g+q.x*h);m.xy=vec2(m.x*g-m.y*h,m.y*g+m.x*h);q.y-=J.z;}q=vec3(q.x*a+q.z*b,q.y,-q.x*b+q.z*a);n=normalize(vec3(m.x*a+m.z*b,m.y,-m.x*b+m.z*a));
  p=q+vec3(I.x,J.w>0.?0.:terr(vec2(I.x,I.y+D),I.y,true).x,I.y);p.y+=J.z;
  if(ps==1)gl_Position=vec4(lm(p),1);else if(ps==2)gl_Position=lf(p);else gl_Position=pj(p,p.x+bend(p.z)-cam);}`;
 const LUZ = CEUF + `uniform sampler2D E,Ar,Pe,As,Sr;uniform sampler2DShadow Sl,Sf;
@@ -276,11 +276,12 @@ void main(){float w=p.z+D;vec2 q=vec2(p.x,w);vec3 h=terr(q,p.z,false);vec3 N=nor
  m.r=clamp(sqrt(m.r*m.r+min(dd*.0012,.25)),0.,1.);
  // sombra das proprias dunas e dos objetos
  float so=smL(p+vec3(0,.04,0),1.),oc=0.,d=3.;for(int i=0;i<6;i++){vec2 k=q+Lm.xz*d;oc=max(oc,(terr(k,p.z,false).x-(p.y+Lm.y*d))/(.35+d*.055));d*=1.9;}so*=1.-smoothstep(0.,1.,oc);
- vec2 cl=p.xz-vec2(car,7.75);cl=vec2(cl.x*cos(Yw)-cl.y*sin(Yw),cl.x*sin(Yw)+cl.y*cos(Yw));float gx=p.x-car+1.9*sin(Yw),cs=smoothstep(1.35,.55,abs(cl.x))*smoothstep(2.6,1.7,abs(cl.y));m.ao*=1.-.8*cs;so*=1.-.9*cs;
+ vec2 cl=p.xz-vec2(car,7.75);cl=vec2(cl.x*cos(Yw)-cl.y*sin(Yw),cl.x*sin(Yw)+cl.y*cos(Yw));float gx=p.x-car+1.6*sin(Yw)+max(5.9-p.z,0.)*des,cs=smoothstep(1.35,.55,abs(cl.x))*smoothstep(2.6,1.7,abs(cl.y));m.ao*=1.-.8*cs;so*=1.-.9*cs;
  vec3 c=acende(m,p,so)*(1.-.7*cs);
  for(int i=0;i<nm;i++){vec2 e=p.xz-Mo[i].xy;if(abs(e.x)<1.3&&abs(e.y-.7)<1.9){vec2 k=e*6.5;float v1=vn(k+vn(k*.8+tp*1.1)*2.2),v2=vn(k*1.7-vn(k*1.3-tp)*2.+9.);float te=pow(1.-abs(v1*2.-1.),7.)+.7*pow(1.-abs(v2*2.-1.),7.);
   /* so a luz do vidro: a logo deitada no asfalto ficava achatada */ float lr=length(vec2(e.x/.56,(e.y+.12-1.05)/.95));c+=(m.a+.035)*vec3(.10,1.,.42)*(.30+1.9*te)*(.55*smoothstep(1.,.35,lr)+.8*smoothstep(.62,.86,lr)*smoothstep(1.06,.9,lr))*1.5*Mo[i].w;}}
  if(Wt>.01&&abs(p.x)<9.6){vec3 V=normalize(vec3(cam,ALT,0)-p);float pd=smoothstep(.40,.62,fb(q*vec2(.35,.16)+3.));vec3 wn=normalize(vec3((vn(q*7.+tp*2.*Ch)-.5)*.10*(1.-pd*.7),1.,(vn(q*7.+9.-tp*2.*Ch)-.5)*.10*(1.-pd*.7)));vec3 R=reflect(-V,wn);float fr=(.05+.75*pow(1.-max(dot(V,wn),0.),3.))*Wt*mix(.40,1.,pd);vec3 rf=amb(p,R,.05+.22*(1.-pd));float cz2=smoothstep(Cz.x-30.,Cz.x,p.z)*smoothstep(Cz.y+20.,Cz.y,p.z);float nw=w*.085+(vn(q*vec2(3.,.5))-.5)*.5,ni=floor(nw);vec3 ne=mix(.5+.5*cos(6.283*(vec3(.0,.33,.67)+ni*.37+step(0.,p.x)*.3)),.5+.5*cos(6.283*(vec3(.0,.33,.67)+(ni+1.)*.37+step(0.,p.x)*.3)),smoothstep(.2,.8,nw-ni));rf+=ne*ne*No*cz2*.30*smoothstep(1.5,9.,abs(p.x))*(.35+.9*vn(q*vec2(5.,.35)));c=mix(c*(1.-.35*Wt),rf,clamp(fr,0.,.85));}
+ c*=1.-.62*dri*smoothstep(.17,.07,abs(abs(gx)-.93))*smoothstep(6.4,5.9,p.z)*(.72+.28*vn(q*vec2(26.,3.)));
  float rs=exp(-pow((abs(gx)-.95)/.055,2.))+.16*exp(-pow((abs(gx)-.95)/.24,2.));c+=Nc*rs*min(1.,vel*6.)*(.35+.65*No)*smoothstep(6.3,5.8,p.z)*smoothstep(1.6,4.6,p.z)*(1.+vel*1.6)*(1.-fre*.6);
  // areia fina soprando rente ao chao
  vec2 v=vec2(p.x*.16+tp*1.9,w*.42+tp*.5);float po=smoothstep(.50,.88,fb(v+1.4*fb(v*.6)))*exp(-dd*.006);vec3 lp=dot(c,vec3(.33))*vec3(1.05,.80,.58)*.75+vec3(.010,.012,.018);c=mix(c,lp,po*.42*Po);
@@ -341,10 +342,12 @@ const FMI = BASE + UNI + ZB + `in vec2 t;out vec4 o;uniform sampler2D X,B,A;void
 /* desfoque de movimento: reconstroi a velocidade de cada ponto pela profundidade */
 const FMB = BASE + UNI + ZB + `in vec2 t;out vec4 o;uniform sampler2D X;uniform float dz,da;void main(){vec2 px=1./vec2(textureSize(Z,0));if(ec(t)||ec(t+vec2(px.x,0))||ec(t-vec2(px.x,0))||ec(t+vec2(0,px.y))||ec(t-vec2(0,px.y))){o=texture(X,t);return;}vec2 p=pt(t);float z=min(zz(t),9000.),z1=z+dz;vec2 a=vec2(p.x*z/F-bend(z),p.y*z/F);vec2 q=z>600.?p+vec2(da*F,0):vec2((a.x+bend(z1))*F/z1,a.y*F/z1);vec2 d=(q-p)*vec2(1./asp,-1.);float l=length(d);d*=min(1.,.075/max(l,1e-5));const int n=${por(4, 6, 11, 14)};float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;vec3 c=min(texture(X,t).rgb,vec3(20.))*.01;float w=.01;for(int i=0;i<n;i++){vec2 q=t+d*((float(i)+.5+j)/float(n)-.5);float k=ec(q)?0.:1.;c+=min(texture(X,q).rgb,vec3(20.))*k;w+=k;}o=vec4(c/w,1);}`;
 /* particulas simuladas na placa de video (transform feedback) */
-const NPART = por(1000, 2600, 8000, 12000);
-const VPU = BASE + `in vec4 A;in vec4 B;out vec4 oA;out vec4 oB;uniform float dt,dD,car,v,em,bat,fr,vx;
-void main(){float id=float(gl_VertexID),f=id/float(${NPART});int k=f<.56?0:f<.90?1:2;vec3 r=vec3(rnd(vec2(id,fr)),rnd(vec2(id+.5,fr+3.)),rnd(vec2(fr+7.,id+.3))),r2=vec3(rnd(vec2(id+9.,fr)),rnd(vec2(id,fr+31.)),rnd(vec2(id+77.,fr)));vec4 a=A,b=B;a.w-=dt;
- if(a.w<=0.){a.w=0.;if(k==0){a=vec4(mix(-24.,24.,r.x),.03+pow(r.y,3.)*2.4,mix(1.5,64.,r.z),2.+3.*r2.x);b=vec4(2.2+r2.y*2.5,(r2.z-.5)*.5,-1.5*r2.x,a.w);}
+const NPART = por(1000, 2600, 8000, 12000), NFUM = por(200, 400, 640, 800), FUM0 = Math.floor(NPART * .9) - NFUM; // fumaca: fila continua, uma particula atras da outra em cada roda
+const VPU = BASE + `in vec4 A;in vec4 B;out vec4 oA;out vec4 oB;uniform float dt,dD,car,v,em,bat,fr,vx,dri,Yw_,fu0,fun;
+void main(){float id=float(gl_VertexID),f=id/float(${NPART});int k=f<.56?0:id>=${FUM0}.&&id<${FUM0 + NFUM}.?3:f<.90?1:2;vec3 r=vec3(rnd(vec2(id,fr)),rnd(vec2(id+.5,fr+3.)),rnd(vec2(fr+7.,id+.3))),r2=vec3(rnd(vec2(id+9.,fr)),rnd(vec2(id,fr+31.)),rnd(vec2(id+77.,fr)));vec4 a=A,b=B;a.w-=dt;
+ if(k==3){float q=mod(id-${FUM0}.-fu0,${NFUM}.);if(q<fun){float t=dt*(1.-(q+r.x)/fun),s=mod(id,2.)<.5?-1.:1.,co=cos(Yw_),si=sin(Yw_);b=vec4(-vx*.06+s*.22+(r.y-.5)*.5,.22+.4*r2.x,v*(.83+.05*r2.y),(.5+.75*dri)*(.86+.14*r2.z));a=vec4(car+s*.92*co-1.42*si+(r.z-.5)*.16-vx*t,.09,7.5-1.42*co-s*.92*si+(b.z-v)*t,b.w-t);}
+  else if(a.w>0.){b.xyz*=exp(-dt*vec3(1.3,.7,1.));b.z=min(b.z,max(v,b.z*exp(-dt*6.)));b.y+=dt*.32;b.x+=(vn(a.xz*vec2(.9,.5)+vec2(0.,fr*.004))-.5)*dt*2.2;a.xyz+=b.xyz*dt;a.z-=dD;if(a.z<1.)a.w=0.;}else a.w=0.;}
+ else  if(a.w<=0.){a.w=0.;if(k==0){a=vec4(mix(-24.,24.,r.x),.03+pow(r.y,3.)*2.4,mix(1.5,64.,r.z),2.+3.*r2.x);b=vec4(2.2+r2.y*2.5,(r2.z-.5)*.5,-1.5*r2.x,a.w);}
   else if(k==1&&(r.x<em*dt*1.3||(bat>.5&&r.x<.30))){float s=r.y<.5?-1.:1.;if(bat>.5){a=vec4(car+(r.z*2.-1.)*1.8,.1+r2.x*.9,9.2+r2.y*1.2,.9+1.5*r2.z);b=vec4((r2.y-.5)*11.,1.+r2.x*3.5,(r2.z-.5)*9.,a.w);}else{a=vec4(car+s*(.80+r.z*.12),.07,5.7+r2.x*.5,.45+.65*r2.y);b=vec4(s*(.2+r2.z*1.5)-vx*.12,.35+r2.x*1.1,v*(.45+.25*r2.y),a.w);}}
   else if(k==2&&bat>.5&&r.x<.9){a=vec4(car+(r.y*2.-1.),.3+r.z*.7,9.3,.35+.9*r2.x);b=vec4((r2.y-.5)*17.,1.+r2.z*8.,(r2.x-.35)*15.,a.w);}}
  else{vec3 p=a.xyz;if(k==0){b.y+=(vn(p.xz*.8+fr*.02)-.5)*dt*3.;b.y*=.98;}else if(k==1){b.xyz*=exp(-dt*vec3(2.6,1.6,3.4));b.y+=dt*.5;b.x+=(vn(p.xz*1.7)-.4)*dt*3.;}else{b.y-=9.8*dt;if(p.y<.03&&b.y<0.){b.y*=-.42;b.xz*=.7;}}
@@ -352,13 +355,14 @@ void main(){float id=float(gl_VertexID),f=id/float(${NPART});int k=f<.56?0:f<.90
  oA=a;oB=b;gl_Position=vec4(0);gl_PointSize=1.;}`;
 const FVZ = BASE + `out vec4 o;void main(){o=vec4(0);}`;
 const VPD = BASE + UNI + `in vec4 A;in vec4 B;uniform float lado_,vv;out vec2 uv;out vec4 co;flat out int k;flat out float sd,zp;
-void main(){float id=float(gl_InstanceID),f=id/float(${NPART});k=f<.56?0:f<.90?1:2;sd=fract(id*.618);vec2 c=vec2[6](vec2(-1,-1),vec2(1,-1),vec2(-1,1),vec2(-1,1),vec2(1,-1),vec2(1,1))[gl_VertexID];uv=c;vec3 p=A.xyz;gl_Position=vec4(9,9,9,1);if(A.w<=0.||(lado_>0.)!=(p.z>7.6)||p.z<1.3)return;
- if(k==0)p.y+=terr(vec2(p.x,p.z+D),p.z,true).x;zp=p.z;float ag=1.-A.w/max(B.w,.01),r=k==0?.006+.010*sd*sd:k==1?.12+ag*(.7+.8*sd):.011+.012*sd;
- vec4 q=pj(p,p.x+bend(p.z)-cam);vec3 pb=p-(B.xyz-vec3(0,0,vv))*(k==1?0.:k==0?.011:.026);pb.z=max(pb.z,1.);vec4 q1=pj(pb,pb.x+bend(pb.z)-cam);vec2 a=q.xy/q.w,b=q1.xy/q1.w,d=(b-a)*vec2(asp,1.);float l=length(d);vec2 t=l>1e-4?d/l:vec2(1,0),n=vec2(-t.y,t.x);float R=max(2.*r*F/p.z,k==1?0.:.0011);vec2 o=t*(c.x*R+(c.x>0.?l:0.))+n*c.y*R;if(k==1)o=c*R;gl_Position=vec4((a+o/vec2(asp,1.))*q.w,q.zw);
+void main(){float id=float(gl_InstanceID),f=id/float(${NPART});k=f<.56?0:id>=${FUM0}.&&id<${FUM0 + NFUM}.?3:f<.90?1:2;sd=fract(id*.618);vec2 c=vec2[6](vec2(-1,-1),vec2(1,-1),vec2(-1,1),vec2(-1,1),vec2(1,-1),vec2(1,1))[gl_VertexID];uv=c;vec3 p=A.xyz;gl_Position=vec4(9,9,9,1);if(A.w<=0.||(lado_>0.)!=(p.z>7.6)||p.z<1.3)return;
+ if(k==0)p.y+=terr(vec2(p.x,p.z+D),p.z,true).x;zp=p.z;float ag=1.-A.w/max(B.w,.01),r=k==0?.006+.010*sd*sd:k==1?.12+ag*(.7+.8*sd):k==3?.13+sqrt(ag)*.34+ag*(.62+.35*sd):.011+.012*sd;
+ if(k==3){p.y=max(p.y,r*.6);float an=sd*6.28+ag*(sd-.5)*1.6;uv=mat2(cos(an),sin(an),-sin(an),cos(an))*c;}
+ vec4 q=pj(p,p.x+bend(p.z)-cam);vec3 pb=p-(B.xyz-vec3(0,0,vv))*(k==1||k==3?0.:k==0?.011:.026);pb.z=max(pb.z,1.);vec4 q1=pj(pb,pb.x+bend(pb.z)-cam);vec2 a=q.xy/q.w,b=q1.xy/q1.w,d=(b-a)*vec2(asp,1.);float l=length(d);vec2 t=l>1e-4?d/l:vec2(1,0),n=vec2(-t.y,t.x);float R=max(2.*r*F/p.z,k==1||k==3?0.:.0011);vec2 o=t*(c.x*R+(c.x>0.?l:0.))+n*c.y*R;if(k==1||k==3)o=c*R;gl_Position=vec4((a+o/vec2(asp,1.))*q.w,q.zw);
  vec3 h=p-vec3(car,.68,9.2);float kk=max(h.z,0.),lx=h.x-vir*kk*.055,la=1.2+kk*.15;float fi=smoothstep(-.4,3.5,h.z)*(exp(-pow((lx-.65)/la,2.)*.6)+exp(-pow((lx+.65)/la,2.)*.6))*exp(-kk/48.);float w=p.z+D,m=floor(w/50.+.5),s=mod(m,2.)<.5?-1.:1.;vec3 e=vec3(s*6.65,7.7,m*50.-D)-p;
  vec3 g=p-vec3(car,.55,5.5);vec3 L=Lc*vec3(.178,.181,.195)+No*vec3(1.,.93,.8)*2.2*fi+No*vec3(1.,.72,.44)*2.6*smoothstep(.2,.8,e.y/length(e))/(1.+dot(e,e)*.03)+Nc*.04/(1.+dot(g,g)*.7);
- if(k==2)co=vec4(vec3(1.,.50+.2*sd,.16)*11.*A.w/B.w,0.);else{float al=k==0?.42*smoothstep(0.,.12,ag)*smoothstep(1.,.8,ag)*smoothstep(64.,40.,p.z):.13*pow(1.-ag,1.5)*smoothstep(0.,.08,ag)*smoothstep(2.2,5.5,p.z);co=vec4(vec3(.44,.31,.20)*L,al);}}`;
-const FPD = BASE + UNI + ZB + `in vec2 uv;in vec4 co;flat in int k;flat in float sd,zp;out vec4 o;void main(){float r=length(uv);float z=zz(gl_FragCoord.xy/vec2(textureSize(Z,0)));if(k==2){o=vec4(co.rgb*smoothstep(1.,0.,r)*step(zp,z+.1),0);return;}float a=co.a*(k==1?smoothstep(1.,.0,r+(.5-fb(uv*1.6+sd*40.))*.9):smoothstep(1.,.3,r))*clamp((z-zp)/(k==1?.5:.05)+.2,0.,1.);o=vec4(co.rgb*a,a);}`;
+ if(k==2)co=vec4(vec3(1.,.50+.2*sd,.16)*11.*A.w/B.w,0.);else{float al=k==0?.42*smoothstep(0.,.12,ag)*smoothstep(1.,.8,ag)*smoothstep(64.,40.,p.z):.13*pow(1.-ag,1.5)*smoothstep(0.,.08,ag)*smoothstep(2.2,5.5,p.z);if(k==3)al=${(por(.26, .19, .15, .135)).toFixed(3)}*smoothstep(.52,1.05,B.w)*smoothstep(0.,.10,ag)*pow(1.-ag,1.4)*smoothstep(1.7,4.4,p.z);co=vec4(k==3?vec3(.78,.80,.84)*(L*1.1+Ac*.10+.03*No):vec3(.44,.31,.20)*L,al);}}`;
+const FPD = BASE + UNI + ZB + `in vec2 uv;in vec4 co;flat in int k;flat in float sd,zp;out vec4 o;void main(){float r=length(uv);float z=zz(gl_FragCoord.xy/vec2(textureSize(Z,0)));if(k==2){o=vec4(co.rgb*smoothstep(1.,0.,r)*step(zp,z+.1),0);return;}float a=co.a*(k==3?smoothstep(1.,.05,r)*(.45+1.1*smoothstep(.25,.8,fb(uv*1.15+sd*40.))):k==1?smoothstep(1.,.7,r)*smoothstep(1.,.0,r+(.5-fb(uv*1.6+sd*40.))*.9):smoothstep(1.,.3,r))*clamp((z-zp)/(k==3?.8:k==1?.5:.05)+.2,0.,1.);o=vec4(co.rgb*a,a);}`;
 /* chuva, respingo, confete, folhas e fogos: tudo particula na placa de video, com profundidade, luz da cena e rastro de movimento */
 const VPN = BASE + UNI + `uniform int tipo;uniform float vv,nt,ns;uniform vec4 Fb[8],Fk[8];out vec2 uv;out vec4 co;flat out int k;flat out float zp;
 vec3 luzP(vec3 p){vec3 h=p-vec3(car,.68,9.2);float kk=max(h.z,0.),lx=h.x-vir*kk*.055,la=1.2+kk*.15,fi=smoothstep(-.4,3.5,h.z)*(exp(-pow((lx-.65)/la,2.)*.6)+exp(-pow((lx+.65)/la,2.)*.6))*exp(-kk/48.)*smoothstep(3.6,.4,h.y-kk*.05);float w=p.z+D,m=floor(w/50.+.5),s=mod(m,2.)<.5?-1.:1.;vec3 e=vec3(s*6.65,7.7,m*50.-D)-p;return Lc*.20+Ac*.075+No*vec3(1.,.93,.8)*1.7*fi+No*vec3(1.,.72,.44)*2.4*smoothstep(.1,.7,e.y/length(e))/(1.+dot(e,e)*.03);}
@@ -401,7 +405,7 @@ void main(){vec2 q=t-.5;float ca=dot(q,q)*.0035;vec3 c=vec3(texture(X,t+q*ca).r,
  l=dot(c,vec3(.2126,.7152,.0722));c+=mix(vec3(-.012,.004,.010),vec3(0),smoothstep(0.,.45,l));c*=mix(vec3(1),vec3(1.035,1.0,.945),smoothstep(.35,.95,l));c=mix(c,c*c*(3.-2.*c),.30);
  float v=length(q*vec2(1.,.9)*2.)*.5;c*=1.-smoothstep(.42,1.,v)*.38;
  c+=(rnd(gl_FragCoord.xy+fract(tp)*61.)-.5)*.016*(1.-l*.6);o=vec4(c,1);}`;
-const VSP = BASE + `in vec3 p;in vec2 uv;in vec4 k;in float ti_;out vec2 u;out vec4 q;flat out int ti;void main(){u=uv;q=k;ti=int(ti_+.5);gl_Position=vec4((p.x*2.-1.)*p.z,(1.-p.y*2.)*p.z,p.z*1.00005-.60002,p.z);}`;
+const VSP = BASE + `in vec3 p;in vec2 uv;in vec4 k;in float ti_;uniform float asp,hy,rol;out vec2 u;out vec4 q;flat out int ti;void main(){u=uv;q=k;ti=int(ti_+.5);vec2 g=vec2((p.x-.5)*asp,p.y-hy);float c=cos(rol),s=sin(rol);g=vec2(g.x*c+g.y*s,g.y*c-g.x*s);gl_Position=vec4(2.*g.x/asp*p.z,(1.-(g.y+hy)*2.)*p.z,p.z*1.00005-.60002,p.z);}`;
 const FSP = BASE + `in vec2 u;in vec4 q;flat in int ti;out vec4 o;uniform float t0;
 void main(){
  if(ti==2){float r=length(u);o=vec4(q.rgb*(pow(max(1.-r,0.),2.6)*.30+exp(-r*r*70.)*1.6)*q.w,0);}
@@ -782,7 +786,7 @@ async function carrega() { let b; if (window.DecompressionStream) { const z = aw
   for (const [n, [o, c, base]] of Object.entries(CARRO.faixas)) { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); const q = base * 12; for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i); gl.vertexAttribPointer(0, 3, gl.SHORT, true, 12, q); gl.vertexAttribPointer(1, 2, gl.SHORT, true, 12, q + 6); gl.vertexAttribPointer(2, 2, gl.UNSIGNED_BYTE, false, 12, q + 10); auto[n] = { v, o: o * 2, c, pv: CARRO.piv[n.replace('_vidro', '')] }; } gl.bindVertexArray(null); }
 function pintaCarro(vidro) { const K = carro(); gl.useProgram(P.ca); { const q = modo === 'garagem' && !livres.has(car_) ? .07 : 1, t = tinta(); gl.uniform3f(u(P.ca, 'Pc'), t[1][0] * q, t[1][1] * q, t[1][2] * q); gl.uniform3f(u(P.ca, 'Nc'), t[2][0] * q, t[2][1] * q, t[2][2] * q); gl.uniform1f(u(P.ca, 'Yw'), gira); gl.uniform2f(u(P.ca, 'Rp'), x, ZC); } gl.depthRange(0, .3); const sal = calmo ? 0 : (Math.sin(tp * 31) * .0012 + Math.sin(tp * 19) * .0012) * v / 60, U = n => u(P.ca, n);
   gl.uniform4f(U('De'), ...K.def); gl.uniform1f(U('Tr'), K.tras); gl.uniform1f(U('Rr'), K.roda); gl.uniform1f(U('bor'), sv(6, 26, v));
-  for (const [n, a] of Object.entries(auto)) { if (n.endsWith('_vidro') !== vidro) continue; const roda = n[0] === 'W', fr = n.includes('Front'), c = n.startsWith('corpo'); gl.uniform1i(U('cp'), c ? 1 : 0); gl.uniform1i(U('rd'), roda ? 1 : 0); gl.uniform1f(U('yb'), !c && fr ? -.5264 : 0); gl.uniform3fv(U('pv'), a.pv); gl.uniform2f(U('gi'), roda ? rodaA : 0, fr ? volR * .20 : 0); gl.uniform4f(U('cr'), gira, c ? (calmo ? 0 : freio * .022 * (modo === 'batida' ? 1 : 0)) : 0, c ? volR * .014 : 0, c ? sal : 0); gl.bindVertexArray(a.v); gl.drawElements(gl.TRIANGLES, a.c, gl.UNSIGNED_SHORT, a.o); }
+  for (const [n, a] of Object.entries(auto)) { if (n.endsWith('_vidro') !== vidro) continue; const roda = n[0] === 'W', fr = n.includes('Front'), c = n.startsWith('corpo'); gl.uniform1i(U('cp'), c ? 1 : 0); gl.uniform1i(U('rd'), roda ? 1 : 0); gl.uniform1f(U('yb'), !c && fr ? -.5264 : 0); gl.uniform3fv(U('pv'), a.pv); gl.uniform2f(U('gi'), roda ? rodaA : 0, fr ? esterco : 0); gl.uniform4f(U('cr'), gira, c ? (calmo ? 0 : freio * .022 * (modo === 'batida' ? 1 : 0)) + mergulho : 0, c ? tomba + Math.sin(tp * 41) * .0035 * derrapa * (calmo ? 0 : 1) : 0, c ? sal : 0); gl.bindVertexArray(a.v); gl.drawElements(gl.TRIANGLES, a.c, gl.UNSIGNED_SHORT, a.o); }
   if (!vidro) objetos(0, 'ac'); gl.depthRange(0, 1); }
 const respira = () => new Promise(r => setTimeout(r, 0));
 async function inicia() {
@@ -824,7 +828,7 @@ const NF = 10, MAXV = 6 * 1100, dados = new Float32Array(MAXV * NF); let nv = 0;
 
 /* ================= ESTADO ================= */
 let modo = 'inicio', D = 0, dist = 0, v = 22, x = 0, vx = 0, alvo = 0, cam = 0, cur = 0, pan = 0, rol = 0, tp = 0, tj = 0, vendas = 0, bonus = 0, seq = 0, tseq = 0, treme = 0, freio = 0, prox = 0, livre = 0, xant = 0, zant = 0, fimT = 0, antes = 0, volante = 0;
-let poeira = 0, estouro = 0, batido = null, obs = [], moe = [], fx = [], lado = []; const tecla = {};
+let fumI = 0, fumR = 0, poeira = 0, estouro = 0, batido = null, obs = [], moe = [], fx = [], lado = []; const tecla = {};
 let diaAnt = false, recorde = 0;   // vive so nesta aba: saiu da pagina, zerou
 const NATUR = ['cacto0', 'cacto1', 'cacto2', 'cacto3', 'mato0', 'mato1', 'mato0', 'mato1', 'mato0', 'pedra0', 'pedra1', 'pedra2'];
 let zl = 0;
@@ -888,9 +892,18 @@ function passo(dt) {
   // direcao
   if (ativo) { const k = (tecla.d ? 1 : 0) - (tecla.e ? 1 : 0); if (k) alvo = lim(x + k * 3.1, -BORDA, BORDA); else if (tecla.solta) { alvo = lim(x + vx * .10, -BORDA, BORDA); tecla.solta = 0; } }
   else if (modo === 'inicio') alvo = Math.sin(tp * .35) * 2.4;
-  if (modo !== 'batida' && modo !== 'fim') { const kd = carro().dir, ac = (alvo - x) * 62 * kd - vx * 14.5 * Math.sqrt(kd); vx = lim(vx + ac * dt, -15 * kd, 15 * kd); x += vx * dt; } else { vx = perto(vx, 0, 4, dt); x += vx * dt; }
+  let lat = 0; if (modo !== 'batida' && modo !== 'fim') { const kd = carro().dir, ac = (alvo - x) * 62 * kd - vx * 14.5 * Math.sqrt(kd); lat = lim(ac / 105, -1, 1); vx = lim(vx + ac * dt, -15 * kd, 15 * kd); x += vx * dt; } else { vx = perto(vx, 0, 4, dt); x += vx * dt; }
   if (ativo) dentroDoMeio(dt);
-  volante = perto(volante, lim(vx / 13 + cur * 150, -1, 1), 8, dt); volR = perto(volR, volante, 9, dt); gira = modo === 'garagem' ? gira + dt * .55 : perto(Math.abs(gira) > 3.2 ? gira % 6.2832 : gira, volante * .15, 14, dt); rodaA = (rodaA + Math.min(v / .386, 15) * dt) % 6.2831853; cam = perto(cam, modo === 'garagem' ? (asp < 1 ? 0 : -1.7) : x * (asp < 1 ? .80 : .62), 7, dt); gar = perto(gar, modo === 'garagem' ? 1 : 0, 5, dt); rol = perto(rol, calmo ? 0 : -volante * .010, 5, dt); treme = perto(treme, 0, 3.4, dt);
+  volante = perto(volante, lim(vx / 13 + cur * 150, -1, 1), 8, dt); volR = perto(volR, volante, 9, dt); if (modo === 'garagem') { gira += dt * .55; giraV = tomba = tombaV = mergulho = puxa = derrapa = esterco = 0; } else {
+    // carroceria em molas: o bico aponta para a nova faixa, o peso joga para fora e volta com um leve balanco ao alinhar
+    if (Math.abs(gira) > 3.2) gira %= 6.2832; const f_ = calmo ? .35 : 1, vl = lim(vx / 13, -1.1, 1.1), cv_ = lim(cur / .0021, -1, 1) * sv(12, 34, v) * (modo === 'inicio' ? .5 : 1), h = dt / 2;
+    // derrapagem: na troca de pista e segurada durante a curva inteira; pega rapido e solta devagar
+    const dq = ativo ? Math.max(sv(.30, .92, Math.abs(vl)), sv(.22, .80, Math.abs(cv_)) * .85) * sv(14, 30, v) : 0; derrapa = perto(derrapa, dq, dq > derrapa ? 11 : 3.4, dt);
+    const muro = zonaEm(D + ZC)?.k === 'bifurca' ? .35 : 1, ag = lim(vl * .22 + lat * .05 + cv_ * .33 * muro, -.40, .40) * f_, at = (lat * .056 + vl * .028 + cv_ * .030) * f_;
+    for (let i = 0; i < 2; i++) { giraV += ((ag - gira) * 175 - giraV * 14.5) * h; gira += giraV * h; tombaV += ((at - tomba) * 190 - tombaV * 11) * h; tomba = lim(tomba + tombaV * h, -.09, .09); }
+    // rodas da frente: apontam para a entrada e depois contraestercam enquanto a traseira escorrega
+    esterco = perto(esterco, lim(lat * .44 + cv_ * .10 - gira * 1.5 * derrapa, -.48, .48) * f_, 13, dt);
+    mergulho = perto(mergulho, Math.abs(lat) * .010 * f_, 9, dt); puxa = perto(puxa, calmo ? 0 : lim(Math.abs(vx) / 13), 6, dt); } rodaA = (rodaA + Math.min(v / .386, 15) * dt) % 6.2831853; cam = perto(cam, modo === 'garagem' ? (asp < 1 ? 0 : -1.7) : x * (asp < 1 ? .80 : .62) - (calmo ? 0 : cur * 230), asp < 1 ? 8 : 4.6, dt); if (modo !== 'garagem' && gar < .05 && asp < 1) cam = lim(cam, x - 1.15, x + 1.15); /* tela em pe: o carro nunca sai do quadro */ gar = perto(gar, modo === 'garagem' ? 1 : 0, 5, dt); rol = perto(rol, calmo ? 0 : lim(vx / 13, -1, 1) * .034 + cur * 8, 5.5, dt); /* a camera deita para dentro da curva */ treme = perto(treme, 0, 3.4, dt);
   // batidas, moedas e "por um triz"
   if (ativo && modo === 'jogo') {
     while (prox < D + 260) fileira();
@@ -901,10 +914,10 @@ function passo(dt) {
   }
   obs = obs.filter(o => o.z > D - 2 && !o.fora); moe = moe.filter(m => m.on && m.z > D + 2); while (rota.length > 2 && rota[1].z < D - 30) rota.shift(); paisagem();
   // poeira dos pneus: mais forte na curva e em cima da zebra
-  const po = (Math.max(0, Math.abs(vx) / 13 - .75) * .5 + (Math.abs(x) > 5 ? .6 : 0) + .03) * v / 40; poeira = po * 2.2;
+  const po = ((Math.abs(x) > 5 ? .6 : 0) + .012) * v / 40; poeira = po * 2.2;
   for (const f of fx) { f.id += dt; f.x += f.vx * dt; f.y = Math.max(.02, f.y + f.vy * dt); if (f.f) { const q = Math.exp(-dt * 1.1); f.vx *= q; f.vy *= q; f.vz = (f.vz + v) * q - v; } f.z += f.vz * dt; f.r += f.cr * dt; if (f.g) f.vy -= f.g * dt; } fx = fx.filter(f => f.id < f.vida && f.z > 2.5);
   som.musica(trilhaDe(trechoEm(D)), modo === 'batida' ? 0 : 1);
-  som.motor(modo === 'jogo' || modo === 'inicio' ? v : modo === 'batida' ? v * .5 : 0, Math.abs(vx) / 12);
+  som.motor(modo === 'jogo' || modo === 'inicio' ? v : modo === 'batida' ? v * .5 : 0, Math.max(Math.abs(vx) / 12, derrapa * 1.5));
 }
 
 /* ================= DESENHO ================= */
@@ -928,13 +941,13 @@ function junta() { // separa tudo por malha e por distancia
   for (const zp of portais()) { const z = zp - D; if (z > -4 && z < 420) poe_('entrada', 0, z, 0, 1, 1, 0, 1); }
   poe_('carro', x, ZC, gira, carro().def[3], 1 + carro().def[0] * .7, 0, 1); for (const q of carro().pecas) { poe_('ac' + q, x, ZC, gira, 1, 1, 0, 1); const d = g.get('ac' + q + '0').d; d[d.length - 2] = ({ rack: carro().def[0] + carro().def[1] - .53, farois: carro().def[0] + carro().def[1] - .53 }[q] ?? carro().def[1]); } grupos = []; let o = 0; for (const e of g.values()) { const n = Math.min(e.d.length / 8, 2600 - o); inst.set(e.d.slice(0, n * 8), o * 8); e.o = o; e.c = n; o += n; grupos.push(e); } gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst.subarray(0, o * 8));
 }
-function objetos(ps, so) { const pr = so && so !== 'ac' ? P.mo : P.ob; gl.useProgram(pr); gl.uniform1i(u(pr, 'ps'), ps); for (const e of grupos) { if (e.n === 'carro' && ps !== 1) continue; if (so === 'ac' ? !e.n.startsWith('ac') : so ? e.n !== so : e.n.startsWith('ac') && ps === 0 ? true : e.n === 'moeda' && ps !== 1) continue; if (ps === 2 && e.n[0] === 'm') continue; gl.uniform1i(u(pr, 'mt'), e.mt); gl.bindVertexArray(e.m.v); gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 32, e.o * 32); gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 32, e.o * 32 + 16); gl.drawElementsInstanced(gl.TRIANGLES, e.m.n, gl.UNSIGNED_INT, 0, e.c); } }
+function objetos(ps, so) { const pr = so && so !== 'ac' ? P.mo : P.ob; gl.useProgram(pr); gl.uniform1i(u(pr, 'ps'), ps); gl.uniform2f(u(pr, 'Ri'), so === 'ac' ? tomba : 0, so === 'ac' ? mergulho : 0); for (const e of grupos) { if (e.n === 'carro' && ps !== 1) continue; if (so === 'ac' ? !e.n.startsWith('ac') : so ? e.n !== so : e.n.startsWith('ac') && ps === 0 ? true : e.n === 'moeda' && ps !== 1) continue; if (ps === 2 && e.n[0] === 'm') continue; gl.uniform1i(u(pr, 'mt'), e.mt); gl.bindVertexArray(e.m.v); gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 32, e.o * 32); gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 32, e.o * 32 + 16); gl.drawElementsInstanced(gl.TRIANGLES, e.m.n, gl.UNSIGNED_INT, 0, e.c); } }
 function desenha() {
-  F = (asp < 1 ? mix(.60, .74, lim((asp - .45) / .55)) : .95) * (1 - (calmo ? 0 : .13 * abertura)); hy = asp < 1 ? .40 : .43; F *= 1 + gar * (asp < 1 ? .10 : .12); hy = mix(hy, asp < 1 ? .10 : .30, gar); const tr = calmo ? 0 : treme; hy += Math.sin(tp * 61) * .012 * tr + (calmo ? 0 : Math.sin(tp * 23) * .0006 * v / 40);
+  F = (asp < 1 ? mix(.60, .74, lim((asp - .45) / .55)) : .95) * (1 - (calmo ? 0 : .13 * abertura)); hy = asp < 1 ? .40 : .43; F *= (1 - .035 * puxa) * (1 + gar * (asp < 1 ? .10 : .12)); hy = mix(hy, asp < 1 ? .10 : .30, gar); const tr = calmo ? 0 : treme; hy += Math.sin(tp * 61) * .012 * tr + (calmo ? 0 : Math.sin(tp * 23) * .0006 * v / 40);
   // nuvens: um pedaco do domo por quadro
   const NP = 128; fatia(nuvem[2], nIdx / NP, 1 / NP, nF + 4); if (++nIdx >= NP) { nIdx = 0; nF += 2; nuvem.push(nuvem.shift()); }
   liga(0, tex_[0]); liga(1, tex_[1]); liga(2, tex_[2]); liga(3, tex_[3]); liga(4, tex_[4]); liga(5, tex_[5]); liga(6, nuvem[0].t); liga(7, nuvem[1].t); liga(11, tex_[11]); liga(10, tex_[10], gl.TEXTURE_3D);
-  const a = LUA_A - pan, l = Math.hypot(1, LUA_T), Lm = [Math.sin(a) / l, LUA_T / l, Math.cos(a) / l], S = { asp, F, hy, D: ((D % 5000) + 5000) % 5000, cur, cam: cam + Math.sin(tp * 47) * .12 * tr, car: x, pan: pan % 6.2831853, tp: tp % 600, rol, vel: v / VELMAX, vir: volante, fre: freio };
+  const a = LUA_A - pan, l = Math.hypot(1, LUA_T), Lm = [Math.sin(a) / l, LUA_T / l, Math.cos(a) / l], S = { asp, F, hy, D: ((D % 5000) + 5000) % 5000, cur, cam: cam + Math.sin(tp * 47) * .12 * tr, car: x, pan: pan % 6.2831853, tp: tp % 600, rol, vel: v / VELMAX, vir: volante, fre: freio, dri: derrapa, des: lim(vx / Math.max(v, 12), -.6, .6) };
   for (const p of [P.ob, P.mo, P.te, P.ce, P.ao, P.va, P.mi, P.mb, P.pd, P.pn, P.ca]) { gl.useProgram(p); for (const k in S) { const q = u(p, k); if (q) gl.uniform1f(q, S[k]); } const q = u(p, 'Lm'); if (q) gl.uniform3fv(q, Lm); luz(p); }
   liga(12, tex_[12]); junta(); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
   liga(8, null); liga(9, null); liga(13, null); for (const [k, ps] of [['l', 1], ['f', 2]]) { const s = sombra[k]; gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.viewport(0, 0, s.w, s.h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2); objetos(ps); gl.disable(gl.POLYGON_OFFSET_FILL); } liga(8, sombra.l.t); liga(9, sombra.f.t); liga(13, sombra.l.t);
@@ -953,19 +966,20 @@ function desenha() {
   gl.viewport(0, 0, H.w, H.h); liga(14, H.va); liga(9, H.ao); liga(15, H.c); gl.bindFramebuffer(gl.FRAMEBUFFER, H.ef); gl.useProgram(P.mi); tri();
   liga(15, H.e); gl.bindFramebuffer(gl.FRAMEBUFFER, H.cf); gl.useProgram(P.mb); gl.uniform1f(u(P.mb, 'dz'), calmo ? 0 : v * .0105 * sv(8, 60, v)); gl.uniform1f(u(P.mb, 'da'), calmo ? 0 : cur * v * .5 * .0105); tri();
   // particulas: simula e desenha
-  gl.useProgram(P.pu); for (const [k, q] of Object.entries({ dt: dtp, dD: Math.min(dD, 8), car: x, v, em: poeira, bat: estouro, fr: frm, vx })) gl.uniform1f(u(P.pu, k), q); estouro = 0; gl.bindVertexArray(part[0].sim); gl.bindBuffer(gl.ARRAY_BUFFER, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tfo); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, part[1].b); gl.enable(gl.RASTERIZER_DISCARD); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, NPART); gl.endTransformFeedback(); gl.disable(gl.RASTERIZER_DISCARD); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); part.reverse();
+  fumR = Math.min(fumR + (derrapa > .04 ? dtp * NFUM / 1.3 : 0), NFUM); const fumN = Math.floor(fumR); fumR -= fumN; const fum0 = fumI; fumI = (fumI + fumN) % NFUM;
+  gl.useProgram(P.pu); for (const [k, q] of Object.entries({ dt: dtp, dD: Math.min(dD, 8), car: x, v, em: poeira, bat: estouro, fr: frm, vx, dri: calmo ? derrapa * .4 : derrapa, Yw_: gira, fu0: fum0, fun: fumN })) gl.uniform1f(u(P.pu, k), q); estouro = 0; gl.bindVertexArray(part[0].sim); gl.bindBuffer(gl.ARRAY_BUFFER, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tfo); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, part[1].b); gl.enable(gl.RASTERIZER_DISCARD); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, NPART); gl.endTransformFeedback(); gl.disable(gl.RASTERIZER_DISCARD); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); part.reverse();
   const graos = l => { gl.useProgram(P.pd); gl.uniform1f(u(P.pd, 'lado_'), l); gl.uniform1f(u(P.pd, 'vv'), v); gl.bindVertexArray(part[0].des); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, NPART); };
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); graos(1);
   // moedas, carro, poeira e brilhos por cima, do mais longe para o mais perto
   nv = 0; const fila = [];
   for (let n = Math.ceil((D + 3) / 50); n * 50 < D + 420; n++) { const z = n * 50 - D, s = ((n % 2) + 2) % 2 < .5 ? -1 : 1; if (zonaEm(n * 50)?.k === 'tunel') continue; fila.push([z, () => brilho(s * 6.65, 7.8, z - .3, 2.8, [1, .62, .28], .55 * amb.No[0])]); }
   for (const q of itens) { const z = q.z - D; if (z > 3 && z < 200) fila.push([z, () => brilho(q.x, 1.15, z, 1.7, ITEM[q.k].cor, .55)]); } for (const o of obs) if (o.n === 'veiculo' && Math.sin(tp * 9) > 0) { const z = o.z - D - 2.05; if (z > 3 && z < 220) for (const k of [-.78, .78]) fila.push([z, () => brilho(o.x + k, .78, z, .9, [1, .42, .05], .8)]); }
-  if (escudo || (invul > 0 && Math.sin(tp * 26) > 0)) fila.push([5, () => { for (const k of [-1.15, 1.15]) brilho(x + k, .18, ZC - 1.2, .95, [.12, .5, 1], .30 + .08 * Math.sin(tp * 5)); }]); if (turbo > 0) fila.push([5, () => { for (const k of [-.5, .5]) brilho(x + k, .5, ZC - 2.1, 1.5 + .3 * Math.sin(tp * 40), [1, .45, .08], .9); }]);
+  if (escudo || (invul > 0 && Math.sin(tp * 26) > 0)) fila.push([5, () => { for (const k of [-1.15, 1.15]) brilho(x + k * Math.cos(gira) - 1.2 * Math.sin(gira), .18, ZC - 1.2 * Math.cos(gira) - k * Math.sin(gira), .95, [.12, .5, 1], .30 + .08 * Math.sin(tp * 5)); }]); if (turbo > 0) fila.push([5, () => { for (const k of [-.5, .5]) brilho(x + k * Math.cos(gira) - 2.1 * Math.sin(gira), .5, ZC - 2.1 * Math.cos(gira) - k * Math.sin(gira), 1.5 + .3 * Math.sin(tp * 40), [1, .45, .08], .9); }]);
   const coberto = zonaEm(D + 4)?.k === 'tunel'; for (const f of fx) if (!(f.f && coberto)) fila.push([f.z, () => { const a = 1 - f.id / f.vida; if (f.t === 3) { const e = F / f.z, X0 = sx(f.x, f.z), Y0 = sy(f.y, f.z); quad(X0 - f.r * e / asp, Y0 - f.r * e, X0 + f.r * e / asp, Y0 + f.r * e, UN, [.42, .5, f.s, a * a * .42], 3); } else brilho(f.x, f.y, f.z, f.r, f.c, a); }]);
   for (const o of lado) if (o.n === 'fogueira') { const z = o.z - D; if (z > 3 && z < 150) fila.push([z, () => { brilho(o.x, .9, z, 2.6, [1, .42, .10], .30 + .05 * Math.sin(tp * 11 + o.x)); for (let i = 0; i < 11; i++) { const f = (tp * (1.1 + (i % 3) * .22) + i * .191 + o.r) % 1, a = i * 2.4 + tp; brilho(o.x + Math.cos(a) * .24 * (1 - f) + Math.sin(tp * 7 + i) * .06 * f, .18 + 1.75 * f, z + Math.sin(a) * .2 * (1 - f), .50 * (1 - f * .72), [1, .52 - .30 * f, .12 - .10 * f], 1.05 * Math.sin(Math.min(1, f * 1.15 + .08) * 3.05)); } }]); }
   if (modo !== 'garagem') fila.push([5, () => { const g = gira; for (const [a, k] of [[-.42, 1], [.42, 1], [-.76, .6], [.76, .6]]) brilho(x + a * Math.cos(g) - 1.6 * Math.sin(g), .96, ZC - 1.62 * Math.cos(g) + a * -Math.sin(g), .62, tinta()[2], (.10 + .06 * v / VELMAX + freio * .25) * k); }]);
   fila.sort((a, b) => b[0] - a[0]); for (const f of fila) { zq = Math.max(.7, f[0]); f[1](); }
-  gl.useProgram(P.sp); gl.uniform1f(u(P.sp, 't0'), tp % 600); gl.bindVertexArray(vaoS); gl.bindBuffer(gl.ARRAY_BUFFER, bufS); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dados.subarray(0, nv * NF)); gl.drawArrays(gl.TRIANGLES, 0, nv); clima(modo === 'pausa' ? 0 : v); graos(-1); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(true);
+  gl.useProgram(P.sp); gl.uniform1f(u(P.sp, 't0'), tp % 600); gl.uniform1f(u(P.sp, 'asp'), asp); gl.uniform1f(u(P.sp, 'hy'), hy); gl.uniform1f(u(P.sp, 'rol'), rol); gl.bindVertexArray(vaoS); gl.bindBuffer(gl.ARRAY_BUFFER, bufS); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dados.subarray(0, nv * NF)); gl.drawArrays(gl.TRIANGLES, 0, nv); clima(modo === 'pausa' ? 0 : v); graos(-1); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(true);
   // brilho da lente e revelacao da imagem
   gl.useProgram(P.bl); gl.viewport(0, 0, H.bw, H.bh); const bl = (t, f, li, dx, dy) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); liga(15, t); gl.uniform1f(u(P.bl, 'li'), li); gl.uniform2f(u(P.bl, 'd'), dx / H.bw, dy / H.bh); tri(); }; bl(H.c, H.f0, .75, 0, 0); bl(H.b0, H.f1, -1, 1, 0); bl(H.b1, H.f0, -1, 0, 1); bl(H.b0, H.f1, -1, 2.6, 0); bl(H.b1, H.f0, -1, 0, 2.6);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, H.w, H.h); gl.useProgram(P.fi); luz(P.fi); gl.uniform1f(u(P.fi, 'asp'), asp); gl.uniform1f(u(P.fi, 'tp'), tp % 600); liga(14, H.b0); liga(15, H.c); tri();
