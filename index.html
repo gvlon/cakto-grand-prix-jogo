@@ -31,9 +31,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
 .bts{position:absolute;z-index:3;top:max(18px,env(safe-area-inset-top));right:max(clamp(12px,3.4vw,48px),env(safe-area-inset-right));display:flex}
 .ic{width:46px;height:46px;border:0;background:none;color:#fff;padding:11px;cursor:pointer;border-radius:50%}
 .ic svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.aviso{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:clamp(30px,4.4vw,54px);line-height:1;pointer-events:none;opacity:0;text-shadow:0 2px 24px #000a}
-.aviso.on{animation:sobe .95s cubic-bezier(.2,.8,.2,1)}
-@keyframes sobe{0%{opacity:0;transform:translateY(18px)}18%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.recados{position:absolute;pointer-events:none;top:calc(max(20px,env(safe-area-inset-top)) + clamp(128px,8vw + 40px,154px));left:calc(max(clamp(20px,4vw,56px),env(safe-area-inset-left)) + 58px);max-width:min(260px,60vw);text-shadow:0 1px 10px #02050ccc,0 0 3px #02050c99}
+.aviso{font-size:16px;line-height:1.25;min-height:20px;color:#fff;opacity:0}
+.aviso.on{animation:lado 2.2s ease-out}
+@keyframes lado{0%{opacity:0;transform:translateX(-10px)}10%{opacity:.95;transform:none}78%{opacity:.95}100%{opacity:0}}
 .tela{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:24px clamp(24px,7vw,112px) max(24px,env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;background:linear-gradient(90deg,#04070be0 0,#04070b8c 38%,#04070b00 66%)}
 .tela.on{opacity:1;visibility:visible}
 h1,h2{font-weight:300;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
@@ -55,20 +56,20 @@ dt{color:#dedcd5}dd{margin:0;font-size:34px;line-height:1.15;font-variant-numeri
 .rota{margin-top:10px;font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
 .trilho{width:clamp(120px,15vw,200px);height:4px;border-radius:2px;background:#ffffff40;margin-bottom:5px;overflow:hidden}
 .trilho i{display:block;height:100%;background:#2bea7f;transform-origin:0 50%;transform:scaleX(0)}
-.rival{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:9px 18px;border-radius:22px;background:#050807b8;color:#fff;font-size:15px;line-height:1.3;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;transition:opacity .4s}
-.jogando .rival{opacity:1}.rival b{color:#4dff9a;font-size:20px;margin-right:10px;white-space:nowrap}
+.rival{position:absolute;left:max(clamp(20px,4vw,56px),env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));max-width:min(300px,62vw);color:#e9e7e0;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;transition:opacity .4s;text-shadow:0 1px 10px #02050ccc,0 0 3px #02050c99}
+.jogando .rival{opacity:.9}.rival b{display:block;color:#4dff9a;font-size:18px;line-height:1.2;white-space:nowrap}
 .rival em{display:block;font-style:normal;color:#ffd27a}.rival em:empty{display:none}
-.cidade{position:absolute;left:0;right:0;top:20%;text-align:center;pointer-events:none;opacity:0;text-shadow:0 2px 26px #000c,0 0 4px #0008}
-.cidade #cnome{font-size:clamp(58px,10vw,136px);line-height:.95;padding:0 12px}.cidade #cuf{font-size:20px;color:#4dff9a}.cidade #clug{font-size:17px;margin-top:4px}
-.cidade.on{animation:chega 3.4s cubic-bezier(.2,.8,.2,1)}.cidade.on~.x{}
-@keyframes chega{0%{opacity:0;transform:scale(1.12)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
-.aviso{top:44%}
+.cidade{margin-top:6px;opacity:0}
+.cidade{width:max-content;max-width:calc(100vw - 110px)}.cidade #cnome{font-size:clamp(54px,7.6vw,112px);line-height:.95}.cidade #cuf{font-size:14px;color:#4dff9a;margin-top:2px}
+.cidade.on{animation:lado 3.4s ease-out}
+
+
 .tela p.nick{font-size:16px}.lk{border:0;background:none;color:#4dff9a;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px;padding:0 8px}
 #placar{list-style:none;padding:0;margin-top:20px;width:min(460px,100%);font-variant-numeric:tabular-nums}
 #placar li{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:8px 12px;border-radius:8px}#placar .eu{background:#2bea7f;color:#03150b;font-weight:600}
 .tela #online,.tela .nota{font-size:15px;margin-top:10px}.tela .nota{max-width:46ch}
 .perdeu{position:absolute;inset:0;z-index:5;background:#050807;display:grid;place-content:center;justify-items:center;text-align:center}.perdeu .bt{align-self:center}
-@media(max-height:460px){#placar{margin-top:8px}#placar li{padding:3px 10px}.cidade{top:12%}.rival{font-size:13px;padding:5px 14px}.rota{margin-top:4px}}
+@media(max-height:460px){#placar{margin-top:8px}#placar li{padding:3px 10px}.recados{top:118px}.rival{font-size:12px}.rota{margin-top:4px}}
 @media(prefers-reduced-motion:reduce){.cidade.on{animation-name:some}}
 @media(max-height:460px){h1{font-size:44px}h2{font-size:36px}.bt{margin-top:16px;min-height:48px}.tela p{margin-top:8px;max-width:38ch}dl{margin-top:10px;gap:0 32px}dd{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.aviso.on{animation-name:some}@keyframes some{0%,80%{opacity:1}100%{opacity:0}}}
@@ -90,11 +91,11 @@ dt{color:#dedcd5}dd{margin:0;font-size:34px;line-height:1.15;font-variant-numeri
 .toast b{display:block;font-size:18px}.toast span{display:block;font-size:15px;color:#40534b;margin-top:2px}.toast div{display:flex;gap:8px;margin-top:12px}
 .tb{flex:1;min-height:44px;border:0;border-radius:22px;background:#12a65c;color:#fff;font:600 15px/1.1 "Helvetica Neue",Arial,sans-serif;cursor:pointer;padding:0 10px}.tb.s{background:#e8eeeb;color:#10201a}
 .ficha{position:absolute;z-index:4;top:max(74px,calc(env(safe-area-inset-top) + 66px));right:16px;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#12a65c;color:#fff;font:600 15px/1 "Helvetica Neue",Arial,sans-serif;cursor:pointer}
-#pos.sobe{animation:subiu .6s ease-out}@keyframes subiu{0%{transform:scale(1.5);color:#fff}100%{transform:none}}#pos{display:inline-block}
+#pos.sobe{animation:subiu .8s ease-out}@keyframes subiu{0%{color:#fff}}
 #entrada h1{max-width:9em}#fcat{margin-bottom:6px!important}
 @media(prefers-reduced-motion:reduce){.toast,#pos.sobe{animation:none}}
 .parou .rival,.parou .cidade,.parou .aviso{visibility:hidden}
-.rota{white-space:nowrap}.mis{margin-top:4px;font-size:15px;color:#ffd27a;font-variant-numeric:tabular-nums}.tela p.dados{font-size:15px;color:#ffd27a;margin-top:10px}
+.rota{white-space:nowrap}.rota,.hud .rot{font-size:14px}#missao{opacity:0;transition:opacity .6s}#missao.on{opacity:.9}.mis{margin-top:3px;font-size:14px;color:#ffd27a;font-variant-numeric:tabular-nums}.tela p.dados{font-size:15px;color:#ffd27a;margin-top:10px}
 .linha{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:14px}.linha .lk{padding:0}.linha details{color:#c9c7c0}.linha summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}.linha details[open]{flex-basis:100%}.tela a{color:#4dff9a}
 .tela p.dica{max-width:46ch;margin-top:16px;padding-left:14px;border-left:3px solid #2bea7f;font-size:16px}
 @media(max-height:460px){.tela{padding-left:max(88px,calc(env(safe-area-inset-left) + 76px))}.linha,.tela p.apar{margin-top:2px}.tela p.nick{margin-top:2px}.mis{font-size:13px}}
@@ -138,8 +139,7 @@ dt{color:#dedcd5}dd{margin:0;font-size:34px;line-height:1.15;font-variant-numeri
     <div class="dir"><div class="num cond" id="vend">0</div><div class="rot">vendas</div><div class="combo cond" id="combo">x2</div></div>
   </div>
   <div class="rival" aria-hidden="true"><b class="cond" id="pos"></b><span id="alvo"></span><em id="poder"></em></div>
-  <div class="aviso cond" id="aviso" aria-hidden="true"></div>
-  <div class="cidade" id="cidade" aria-hidden="true"><div class="cond" id="cnome"></div><div id="cuf"></div><div id="clug"></div></div>
+  <div class="recados" aria-hidden="true"><div class="aviso" id="aviso"></div><div class="cidade" id="cidade"><div class="cond" id="cnome"></div><div id="cuf"></div></div></div>
   <div class="pane" aria-hidden="true"></div>
   <div class="bts">
     <button class="ic" id="som" aria-label="Desligar o som"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path id="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg></button>
@@ -164,6 +164,6 @@ dt{color:#dedcd5}dd{margin:0;font-size:34px;line-height:1.15;font-variant-numeri
   </div></section>
   <section class="perdeu" id="perdeu" hidden><p>O vídeo do aparelho travou.</p><button class="bt" onclick="location.reload()">Abrir de novo</button></section>
 </main>
-<script src="jogo.js?v=b169d319"></script>
+<script src="jogo.js?v=349b385e"></script>
 </body>
 </html>
